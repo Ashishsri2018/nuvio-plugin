@@ -1,7 +1,7 @@
 const BASE_URL = "https://vidnest.fun";
-const API_BASE = BASE_URL.replace("://", "://new.");
+const API_BASE = BASE_URL.replace("://", "://promox.");
 const REFERER = `${BASE_URL}/`;
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36";
+const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
 const WORKERS = [
     "https://long-night-d802.streamed-5.workers.dev",
     "https://blue-bush-5977.streamed-7.workers.dev",
