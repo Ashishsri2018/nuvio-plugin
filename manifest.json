@@ -1,6 +1,6 @@
 {
   "name": "Eclipsia",
-  "version": "12.5.0",
+  "version": "12.7.0",
   "scrapers": [
     {
       "id": "brellor",
@@ -595,7 +595,7 @@
     {
       "id": "novus",
       "name": "Novus.",
-      "description": "Dulo • Up-to 4k • Mainstream",
+      "description": "Fli • Up-to 4k • Mainstream",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [

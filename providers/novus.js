@@ -1,138 +1,236 @@
-const PROVIDER = "Dulo";
-const BASE_URL = "https://dulo.mov";
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
-const TMDB_API = "https://api.themoviedb.org/3";
+const BASE_URL = "https://fli.cx";
+const TMDB_URL = "https://api.themoviedb.org/3";
 const TMDB_KEY = (typeof TMDB_API_KEY !== "undefined" && TMDB_API_KEY) || "307b7b8ef035c6aa336900aef4e203bd";
+const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
 const HEADERS = {
     "User-Agent": USER_AGENT,
-    Referer: `${BASE_URL}/`
+    "Origin": BASE_URL,
+    "Referer": `${BASE_URL}/`
+};
+const SERVER_LABELS = {
+    flicx: "Fli.cx",
+    vega: "Vega",
+    sirius: "Sirius",
+    aldebaran: "Aldebaran",
+    rigel: "Rigel",
+    altair: "Altair",
+    spica: "Spica",
+    arcturus: "Arcturus"
 };
 
-async function fetchJson(url, referer) {
+async function fetchTextOrNull(url, headers) {
     try {
-        const response = await fetch(url, {
-            headers: { "User-Agent": USER_AGENT, Accept: "application/json, text/plain, */*", Referer: referer }
-        });
-        return response ? await response.json() : null;
+        const response = await fetch(url, headers ? { headers: headers } : {});
+        if (!response.ok) return null;
+        return await response.text();
     } catch (error) {
         return null;
     }
 }
 
-function detectQuality(label) {
-    const text = String(label || "");
-    const resolution = /\b(2160|1440|1080|720|480|360)\s*p\b/i.exec(text);
-    if (resolution) return `${resolution[1]}p`;
-    return /\b4K\b/i.test(text) ? "2160p" : "Auto";
+async function fetchJsonOrNull(url, headers) {
+    const text = await fetchTextOrNull(url, headers);
+    if (!text) return null;
+    try { return JSON.parse(text); } catch (error) { return null; }
 }
 
-function getQualityRank(quality) {
-    if (quality === "2160p") return 2;
-    if (quality === "1080p") return 1;
-    return quality === "Auto" ? 0 : -1;
+function normalizeServerId(rawName) {
+    const name = String(rawName || "").trim().toLowerCase();
+    const serverId = name === "fli.cx" ? "flicx" : name;
+    return SERVER_LABELS[serverId] ? serverId : null;
 }
 
-function buildSortTag(rank) {
-    const binary = Math.max(0, 2 - rank).toString(2).padStart(20, "0");
-    return binary.split("").map((bit) => (bit === "1" ? "\uFEFF" : "\u200B")).join("");
+function toAbsoluteUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    return `${BASE_URL}${path.charAt(0) === "/" ? "" : "/"}${path}`;
 }
 
-function cleanLabel(label) {
-    const text = String(label);
-    const cleaned = text.replace(/\s*[\u00B7\u2022|-]\s*(?:\d{3,4}p|4K)\b/gi, "").trim();
-    return cleaned || text;
+function resolvePlaylistUrl(baseUrl, reference) {
+    if (/^https?:\/\//i.test(reference)) return reference;
+    if (reference.charAt(0) === "/") return `${/^(https?:\/\/[^\/]+)/i.exec(baseUrl)[1]}${reference}`;
+    return `${baseUrl.replace(/[^\/]*(\?.*)?$/, "")}${reference}`;
 }
 
-async function fetchMetadata(tmdbId, type) {
-    const details = await fetchJson(`${TMDB_API}/${type}/${tmdbId}?api_key=${TMDB_KEY}`, "");
+function parseDeclaredHeight(text) {
+    const value = String(text || "");
+    if (/(?:^|[^a-z0-9])(2160[pi]?|4k|uhd)(?:[^a-z0-9]|$)/i.test(value)) return 2160;
+    if (/(?:^|[^a-z0-9])(1440[pi]?|2k)(?:[^a-z0-9]|$)/i.test(value)) return 1440;
+    if (/(?:^|[^0-9])1080[pi]?(?:[^0-9]|$)|(?:^|[^a-z0-9])fhd(?:[^a-z0-9]|$)/i.test(value)) return 1080;
+    if (/(?:^|[^0-9])(720|480|360)[pi]?(?:[^0-9]|$)|(?:^|[^a-z0-9])(sd|dvdrip|cam)(?:[^a-z0-9]|$)/i.test(value)) return 480;
+    return 0;
+}
+
+function toResolutionTier(width, height) {
+    if (width >= 3800 || height >= 2000) return 2160;
+    if (width >= 2500 || height >= 1400) return 1440;
+    if (width >= 1900 || height >= 1000) return 1080;
+    if (width >= 1200 || height >= 700) return 720;
+    return 480;
+}
+
+function parsePlaylistVariants(playlistText, playlistUrl) {
+    const lines = playlistText.split(/\r?\n/);
+    const variants = [];
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.indexOf("#EXT-X-STREAM-INF") !== 0) continue;
+        const resolutionMatch = /RESOLUTION=(\d+)x(\d+)/i.exec(line);
+        const bandwidthMatch = /BANDWIDTH=(\d+)/i.exec(line);
+        let uriIndex = i + 1;
+        while (uriIndex < lines.length && (!lines[uriIndex].trim() || lines[uriIndex].trim().charAt(0) === "#")) uriIndex++;
+        if (uriIndex >= lines.length || !resolutionMatch) continue;
+        variants.push({
+            height: toResolutionTier(parseInt(resolutionMatch[1], 10), parseInt(resolutionMatch[2], 10)),
+            bandwidth: bandwidthMatch ? parseInt(bandwidthMatch[1], 10) : 0,
+            url: resolvePlaylistUrl(playlistUrl, lines[uriIndex].trim())
+        });
+    }
+    return variants;
+}
+
+function formatQuality(height) {
+    return `${height}p`;
+}
+
+async function resolveImdbId(rawId, mediaType) {
+    const id = String(rawId).trim();
+    let tmdbId = id;
+    let imdbId = "";
+    if (/^tt\d+$/i.test(id)) {
+        const findResult = await fetchJsonOrNull(`${TMDB_URL}/find/${id}?api_key=${encodeURIComponent(TMDB_KEY)}&external_source=imdb_id`);
+        const matches = findResult && (mediaType === "tv" ? findResult.tv_results : findResult.movie_results);
+        if (!matches || !matches[0] || !matches[0].id) return null;
+        tmdbId = String(matches[0].id);
+        imdbId = id;
+    } else if (!/^\d+$/.test(id)) {
+        return null;
+    }
+    const details = await fetchJsonOrNull(`${TMDB_URL}/${mediaType}/${tmdbId}?api_key=${encodeURIComponent(TMDB_KEY)}&language=en-US&append_to_response=external_ids`);
     if (!details) return null;
-    const releaseDate = details.release_date || details.first_air_date || "";
-    return {
-        title: details.title || details.name || null,
-        year: releaseDate.length >= 4 ? releaseDate.slice(0, 4) : null,
-        runtime: details.runtime || null
-    };
+    imdbId = imdbId || String((details.external_ids && details.external_ids.imdb_id) || "").trim();
+    return imdbId || null;
 }
 
-async function fetchSources(tmdbId, type, seasonNumber, episodeNumber, metadata) {
-    let query = `tmdbId=${encodeURIComponent(tmdbId)}&type=${type}&progressive=true`;
-    if (type === "tv") query += `&seasonId=${seasonNumber}&episodeId=${episodeNumber}`;
-    if (metadata) {
-        if (metadata.title) query += `&title=${encodeURIComponent(metadata.title)}`;
-        if (metadata.year) query += `&year=${encodeURIComponent(metadata.year)}`;
-        if (metadata.runtime) query += `&runtime=${encodeURIComponent(Math.round(metadata.runtime))}`;
-    }
-
-    const url = `${BASE_URL}/api/streams/resolve?${query}`;
-    const referer = `${BASE_URL}/watch/${type}/${tmdbId}`;
-    const sources = [];
-    const knownLabels = new Set();
-
-    for (let attempt = 0; attempt < 6; attempt++) {
-        const payload = await fetchJson(url, referer);
-        if (payload && Array.isArray(payload.sources)) {
-            payload.sources.forEach((source) => {
-                if (source && source.label && !knownLabels.has(source.label)) {
-                    knownLabels.add(source.label);
-                    sources.push(source);
-                }
-            });
-        }
-        if (!(payload && payload.pending)) break;
-    }
-    return sources;
+async function fetchSubtitles(imdbId, mediaType, seasonNumber, episodeNumber) {
+    const url = mediaType === "tv"
+        ? `${BASE_URL}/api/subtitles/${encodeURIComponent(imdbId)}/${seasonNumber}/${episodeNumber}`
+        : `${BASE_URL}/api/subtitles/${encodeURIComponent(imdbId)}`;
+    const data = await fetchJsonOrNull(url, HEADERS);
+    if (!data || !Array.isArray(data.tracks)) return [];
+    const countsByLanguage = {};
+    const subtitles = [];
+    data.tracks.forEach(function (track) {
+        if (!track || !track.src || !track.language) return;
+        const language = String(track.language).trim().toLowerCase();
+        countsByLanguage[language] = (countsByLanguage[language] || 0) + 1;
+        if (countsByLanguage[language] > 2) return;
+        const nameParts = [language.toUpperCase()];
+        if (track.sdh) nameParts.push("SDH");
+        if (track.label) nameParts.push(String(track.label).trim());
+        subtitles.push({ url: toAbsoluteUrl(track.src), language: language, name: nameParts.join(" \u00b7 "), headers: HEADERS });
+    });
+    return subtitles;
 }
 
-function buildSubtitles(captions) {
-    if (!Array.isArray(captions)) return [];
-    return captions
-        .filter((caption) => caption && typeof caption.url === "string" && caption.url)
-        .map((caption) => ({ url: caption.url, language: String(caption.display || caption.language || "Unknown") }));
+async function collectSourceVariants(source) {
+    const serverId = normalizeServerId(source && source.name);
+    if (!serverId || source.kind !== "hls" || !source.src || source.has === false) return [];
+    const declaredHeight = parseDeclaredHeight(source.quality);
+    if (declaredHeight > 0 && declaredHeight < 1080) return [];
+    const playlistUrl = toAbsoluteUrl(source.src);
+    const playlistText = await fetchTextOrNull(playlistUrl, HEADERS);
+    if (!playlistText || playlistText.indexOf("#EXTM3U") < 0) return [];
+
+    const variants = parsePlaylistVariants(playlistText, playlistUrl);
+    if (!variants.length) {
+        return declaredHeight >= 1080 ? [{ serverId: serverId, url: playlistUrl, height: declaredHeight, bandwidth: 0 }] : [];
+    }
+
+    const bestByHeight = {};
+    variants.forEach(function (variant) {
+        if (variant.height < 1080) return;
+        if (!bestByHeight[variant.height] || variant.bandwidth > bestByHeight[variant.height].bandwidth) bestByHeight[variant.height] = variant;
+    });
+    return Object.keys(bestByHeight).map(function (height) {
+        return { serverId: serverId, url: bestByHeight[height].url, height: Number(height), bandwidth: bestByHeight[height].bandwidth };
+    });
+}
+
+function buildSortPrefix(rank) {
+    let binary = Math.max(0, rank).toString(2);
+    while (binary.length < 20) binary = `0${binary}`;
+    return binary.split("").map(function (bit) { return bit === "1" ? "\uFEFF" : "\u200B"; }).join("");
 }
 
 async function getStreams(tmdbId, mediaType, season, episode) {
     try {
-        if (!/^\d+$/.test(String(tmdbId))) return [];
-        const type = mediaType === "tv" ? "tv" : "movie";
-        let seasonNumber = 0;
-        let episodeNumber = 0;
-        if (type === "tv") {
-            if (season == null || episode == null) return [];
-            seasonNumber = parseInt(season, 10);
-            episodeNumber = parseInt(episode, 10);
-            if (isNaN(seasonNumber) || isNaN(episodeNumber)) return [];
-        }
+        if (mediaType !== "tv" && mediaType !== "movie") return [];
+        if (tmdbId == null || String(tmdbId).trim() === "") return [];
+        if (mediaType === "tv" && (season == null || episode == null)) return [];
 
-        const metadata = await fetchMetadata(tmdbId, type);
-        const sources = await fetchSources(tmdbId, type, seasonNumber, episodeNumber, metadata);
+        const imdbId = await resolveImdbId(tmdbId, mediaType);
+        if (!imdbId) return [];
 
-        const seenUrls = new Set();
-        const streams = [];
-        sources.forEach((source) => {
-            if (typeof source.url !== "string" || !source.url || seenUrls.has(source.url)) return;
-            const quality = detectQuality(source.label);
-            const rank = getQualityRank(quality);
-            if (rank < 0) return;
-            seenUrls.add(source.url);
+        const seasonNumber = mediaType === "tv" ? Number(season) || 1 : null;
+        const episodeNumber = mediaType === "tv" ? Number(episode) || 1 : null;
+        const sourcesUrl = mediaType === "tv"
+            ? `${BASE_URL}/api/sources/${encodeURIComponent(imdbId)}?s=${seasonNumber}&e=${episodeNumber}`
+            : `${BASE_URL}/api/sources/${encodeURIComponent(imdbId)}`;
 
-            const displayName = `${buildSortTag(rank)}${PROVIDER} \u2022 ${cleanLabel(source.label)}`;
-            const stream = {
-                name: displayName,
-                title: displayName,
-                url: source.url,
-                quality,
-                headers: HEADERS
-            };
-            if (!/^(mp4|mkv|webm)$/.test(String(source.type))) stream.type = "hls";
-            const subtitles = buildSubtitles(source.captions);
-            if (subtitles.length) stream.subtitles = subtitles;
-            streams.push(stream);
+        const results = await Promise.all([
+            fetchJsonOrNull(sourcesUrl, HEADERS),
+            fetchSubtitles(imdbId, mediaType, seasonNumber, episodeNumber)
+        ]);
+        const payload = results[0];
+        const subtitles = results[1];
+        const sources = payload && Array.isArray(payload.sources)
+            ? payload.sources.filter(function (source) { return normalizeServerId(source && source.name); })
+            : [];
+        if (!sources.length) return [];
+
+        const variantGroups = await Promise.all(sources.map(function (source) {
+            return collectSourceVariants(source).catch(function () { return []; });
+        }));
+        const allVariants = [].concat.apply([], variantGroups);
+
+        const bestByServerAndHeight = {};
+        allVariants.forEach(function (variant) {
+            const groupKey = `${variant.serverId}|${variant.height}`;
+            const current = bestByServerAndHeight[groupKey];
+            if (!current || variant.bandwidth > current.bandwidth) bestByServerAndHeight[groupKey] = variant;
         });
 
-        return streams.sort((a, b) => getQualityRank(b.quality) - getQualityRank(a.quality));
+        const serverIds = Object.keys(SERVER_LABELS);
+        const seenUrls = {};
+        const sortedVariants = Object.keys(bestByServerAndHeight)
+            .map(function (groupKey) { return bestByServerAndHeight[groupKey]; })
+            .filter(function (variant) { return seenUrls[variant.url] ? false : (seenUrls[variant.url] = true); })
+            .sort(function (a, b) {
+                return b.height - a.height
+                    || b.bandwidth - a.bandwidth
+                    || serverIds.indexOf(a.serverId) - serverIds.indexOf(b.serverId);
+            });
+
+        return sortedVariants.map(function (variant, index) {
+            const quality = formatQuality(variant.height);
+            const labelParts = ["Fli"];
+            if (variant.serverId !== "flicx") labelParts.push(SERVER_LABELS[variant.serverId]);
+            labelParts.push(quality);
+            const label = `${buildSortPrefix(index)}${labelParts.join(" \u2022 ")}`;
+            const stream = {
+                name: label,
+                title: label,
+                url: variant.url,
+                quality: quality,
+                headers: HEADERS
+            };
+            if (subtitles.length) stream.subtitles = subtitles;
+            return stream;
+        });
     } catch (error) {
         return [];
     }
 }
 
-module.exports = { getStreams };
+module.exports = { getStreams: getStreams };
