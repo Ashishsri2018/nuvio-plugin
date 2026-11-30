@@ -149,7 +149,7 @@ function hmacSha256Hex(messageBytes) {
 }
 
 function signRequest(method, pathAndQuery, timestamp, nonce) {
-  const message = method.toUpperCase() + '\n' + pathAndQuery + '\n' + timestamp + (nonce ? '\n' + nonce : '') + '\n' + 'b3a84e4309799289bdf0f67cfc385e1c3bef9262debbbfe72183f117cc22c354';
+  const message = method.toUpperCase() + '\n' + pathAndQuery + '\n' + timestamp + (nonce ? '\n' + nonce : '') + '\n' + '56e6e95b236a15d3514c2958b50b4b5d7f1844191d48fa8413f1681ce75efc75';
   return hmacSha256Hex(encodeUtf8(message));
 }
 
@@ -179,7 +179,7 @@ function getSigned(path, nonce) {
   const timestamp = String(Math.floor((Date.now() + serverClockOffsetMs) / 1000));
   const headers = defaultHeaders();
   headers['x-ts'] = timestamp;
-  headers['x-cv'] = 'ec12fe0c007d';
+  headers['x-cv'] = 'b6c40a4e2c76';
   if (nonce) headers['x-nonce'] = nonce;
   headers['x-sig'] = signRequest('GET', path, timestamp, nonce || '');
   return fetch(BASE_URL + path, { headers: headers });

@@ -1,7 +1,7 @@
-const BASE_URL = "https://bjk2h4.movielinkbd.de";
+const BASE_URL = "https://utdyd7.movielinkbd.de";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_KEY = (typeof TMDB_API_KEY !== "undefined" && TMDB_API_KEY) || "307b7b8ef035c6aa336900aef4e203bd";
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36";
+const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
 const HEADERS = { "User-Agent": USER_AGENT, "Referer": `${BASE_URL}/` };
 
 async function httpGet(url, headers) {
@@ -196,7 +196,7 @@ function parseDownloadButtons(html, mediaType, season, episode) {
         const dataMatch = tag.match(/data-dl="([^"]+)"/);
         const seedMatch = tag.match(/data-ds="([0-9a-fA-F]+)"/);
         const roundsMatch = tag.match(/data-dr="(\d+)"/);
-        const labelMatch = stripHtmlTags(tag).match(/Download\s*\[\s*([0-9]+p(?:\s+[A-Za-z0-9]+)?)\s*\u2022\s*([^\]]+)\]/);
+        const labelMatch = stripHtmlTags(tag).match(/Download\s*\[\s*([0-9]+p)\s*\u2022\s*([^\]]+)\]/);
         if (!dataMatch || !seedMatch || !roundsMatch || !labelMatch) continue;
         if (mediaType !== "movie") {
             let owner = null;
@@ -223,13 +223,12 @@ function findHostEntryHref(html, host) {
 }
 
 function findFslDirectUrl(html) {
-    const match = html.match(/href="(https:\/\/fsl-cdn\.fsldownload-worker\.workers\.dev\/d\/[^"]+)"/)
-        || html.match(/href="(https:\/\/fsl\.movielink\.tv\/d\/[^"]+)"/);
+    const match = html.match(/href="(https:\/\/fsl\.movielink\.tv\/d\/[^"]+)"/);
     return match ? match[1].replace(/&amp;/g, "&") : null;
 }
 
 function findMp4Url(html) {
-    const pattern = /https?:\/\/[^\s"'<>]+?\.mp4(?:\?[^"'<>\s]*)?/g;
+    const pattern = /https?:\/\/[^\s"'<>]+\.mp4(\?[^"'<>\s]*)?/g;
     let best = null;
     let match;
     while ((match = pattern.exec(html)) !== null) {
@@ -244,26 +243,25 @@ async function resolveButtonSource(button, pageUrl) {
     const filePath = decodeButtonPath(button.data, button.seed, button.rounds);
     if (!filePath) return null;
     const hubUrl = `${BASE_URL}${filePath}`;
-    const accept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
-    const hubResponse = await httpGet(hubUrl, buildHeaders(pageUrl, accept));
+    const hubResponse = await httpGet(hubUrl, buildHeaders(pageUrl, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"));
     if (!hubResponse || hubResponse.status !== 200) return null;
 
-    const fslEntry = findHostEntryHref(hubResponse.body, "fsl");
-    if (fslEntry) {
-        const fslResponse = await httpGet(`${BASE_URL}${fslEntry}`, buildHeaders(hubUrl, accept));
-        const fslUrl = fslResponse && fslResponse.status === 200 ? findFslDirectUrl(fslResponse.body) : null;
-        if (fslUrl) return { url: fslUrl, quality: button.quality, size: button.size, type: "mkv" };
+    const mp4Entry = findHostEntryHref(hubResponse.body, "mp4-entry");
+    if (mp4Entry) {
+        const mp4Response = await httpGet(`${BASE_URL}${mp4Entry}`, buildHeaders(hubUrl, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"));
+        const mp4Url = mp4Response && mp4Response.status === 200 ? findMp4Url(mp4Response.body) : null;
+        if (mp4Url) return { url: mp4Url, quality: button.quality, size: button.size };
     }
 
-    const mp4Entry = findHostEntryHref(hubResponse.body, "mp4-entry");
-    if (!mp4Entry) return null;
-    const mp4Response = await httpGet(`${BASE_URL}${mp4Entry}`, buildHeaders(hubUrl, accept));
-    const mp4Url = mp4Response && mp4Response.status === 200 ? findMp4Url(mp4Response.body) : null;
-    return mp4Url ? { url: mp4Url, quality: button.quality, size: button.size, type: "mp4" } : null;
+    const fslEntry = findHostEntryHref(hubResponse.body, "fsl");
+    if (!fslEntry) return null;
+    const fslResponse = await httpGet(`${BASE_URL}${fslEntry}`, buildHeaders(hubUrl, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"));
+    const fslUrl = fslResponse && fslResponse.status === 200 ? findFslDirectUrl(fslResponse.body) : null;
+    return fslUrl ? { url: fslUrl, quality: button.quality, size: button.size } : null;
 }
 
 async function fetchButtonSources(html, pageUrl, mediaType, season, episode) {
-    const buttons = parseDownloadButtons(html, mediaType, season, episode).filter(button => normalizeQuality(button.quality.toLowerCase()));
+    const buttons = parseDownloadButtons(html, mediaType, season, episode);
     const sources = await Promise.all(buttons.map(button => resolveButtonSource(button, pageUrl)));
     return sources.filter(Boolean);
 }
@@ -285,20 +283,10 @@ function findEpisodeEntry(payload, mediaType, season, episode) {
         || (season === 1 ? entries.find(entry => entry.number === episode) : undefined);
 }
 
-const QUALITY_RANK = { "2160p": 3, "1080p": 2, "720p": 1 };
+const QUALITY_RANK = { "2160p": 3, "1080p": 2, "720p": 1, "480p": 0 };
 
-const SIZE_CAP = 99999;
-const MAX_SORT_VALUE = Math.max(...Object.values(QUALITY_RANK)) * 100000 + SIZE_CAP;
-
-function parseSizeMb(size) {
-    const match = String(size == null ? "" : size).match(/([\d.]+)\s*(TB|GB|MB|KB)/i);
-    if (!match) return 0;
-    const factor = { TB: 1048576, GB: 1024, MB: 1, KB: 1 / 1024 }[match[2].toUpperCase()];
-    return Math.min(Math.round(parseFloat(match[1]) * factor) || 0, SIZE_CAP);
-}
-
-function getSortTag(value) {
-    const inverted = (MAX_SORT_VALUE - value).toString(2).padStart(20, "0");
+function getSortTag(rank) {
+    const inverted = (Math.max(...Object.values(QUALITY_RANK)) - rank).toString(2).padStart(20, "0");
     return inverted.replace(/1/g, "\uFEFF").replace(/0/g, "\u200B");
 }
 
@@ -306,20 +294,19 @@ function normalizeQuality(rawQuality) {
     if (/2160|4k/.test(rawQuality)) return "2160p";
     if (/1080/.test(rawQuality)) return "1080p";
     if (/720/.test(rawQuality)) return "720p";
+    if (/480/.test(rawQuality)) return "480p";
     return null;
 }
 
 function buildStreams(sources) {
     const seenUrls = new Set();
-    const entries = [];
+    const streams = [];
     for (const source of sources) {
         if (!source || typeof source.url !== "string" || !source.url || seenUrls.has(source.url)) continue;
         const quality = normalizeQuality(String(source.quality == null ? "" : source.quality).toLowerCase());
         if (!quality) continue;
         seenUrls.add(source.url);
-        const rank = QUALITY_RANK[quality];
-        const sizeMb = parseSizeMb(source.size);
-        const sortTag = getSortTag(rank * 100000 + sizeMb);
+        const sortTag = getSortTag(QUALITY_RANK[quality]);
         const stream = {
             name: `${sortTag}MovieLinkBD \u2022 ${quality}`,
             title: `${sortTag}MovieLinkBD \u2022 ${quality}`,
@@ -328,12 +315,9 @@ function buildStreams(sources) {
             headers: HEADERS
         };
         if (source.size) stream.size = source.size;
-        if (source.type) stream.type = source.type;
-        entries.push({ stream, rank, sizeMb });
+        streams.push(stream);
     }
-    return entries
-        .sort((a, b) => b.rank - a.rank || b.sizeMb - a.sizeMb)
-        .map(entry => entry.stream);
+    return streams.sort((a, b) => QUALITY_RANK[b.quality] - QUALITY_RANK[a.quality]);
 }
 
 function parseNumber(value) {

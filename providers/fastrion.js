@@ -1,5 +1,5 @@
 const PROVIDER = "MultiMovies";
-const VO_API = "https://api.eclq-404.workers.dev";
+const VO_API = "https://api.eclipsia-nouveau.workers.dev";
 const VO_HEADER = { Referer: `${VO_API}/` };
 const FLMU_BASE = "https://embed.filmu.in";
 const BLOCKED_HOSTS = ["rousav.tech", "movy.lol"];

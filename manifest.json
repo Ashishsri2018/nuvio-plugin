@@ -1,6 +1,6 @@
 {
   "name": "Eclipsia",
-  "version": "12.5.0",
+  "version": "12.7.0",
   "scrapers": [
     {
       "id": "brellor",
@@ -25,7 +25,7 @@
     {
       "id": "bdix-cf",
       "name": "Circle FTP.",
-      "description": "Circle • 1080p • Mainstream • Regional",
+      "description": "BDIX • 1080p • Mainstream • Regional",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -49,7 +49,7 @@
     {
       "id": "bdix-df",
       "name": "DhakaFlix FTP.",
-      "description": "DhakaFlix • Up-to 2160p • Mainstream • Regional",
+      "description": "BDIX • Up-to 2160p • Mainstream • Regional",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -163,7 +163,7 @@
     {
       "id": "fendrix",
       "name": "Fendrix.",
-      "description": "Cinejoy • 1080p • Mainstream",
+      "description": "Cinejoy • Up-to 2160p • Mainstream",
       "version": "1.6.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -183,7 +183,7 @@
     {
       "id": "bdix-fh",
       "name": "FlixHub FTP.",
-      "description": "FlixHub • 1080p • Mainstream • Regional",
+      "description": "BDIX • 1080p • Mainstream • Regional",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -214,7 +214,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fjoral.js",
+      "filename": "https://cbcdn.githack.com/eclipsia/nuvio-plugin/raw/branch/main/providers/fjoral.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -227,6 +227,27 @@
         "hi"
       ],
       "hasSettings": true
+    },
+    {
+      "id": "fyndra",
+      "name": "Fyndra.",
+      "description": "FshareTV • Vintage Movies",
+      "version": "1.4.0",
+      "author": "Eclipsia",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fyndra.js",
+      "enabled": true,
+      "formats": [
+        "mp4",
+        "m3u8",
+        "mkv"
+      ],
+      "logo": "",
+      "contentLanguage": [
+        "en"
+      ]
     },
     {
       "id": "fyron",
@@ -354,7 +375,8 @@
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
-        "movie"
+        "movie",
+        "tv"
       ],
       "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/jhaeros.js",
       "enabled": true,
@@ -418,7 +440,7 @@
     {
       "id": "kethrax",
       "name": "Kethrax.",
-      "description": "VixCloud • Italian & English",
+      "description": "VixSrc • Italian & English",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -440,7 +462,7 @@
     {
       "id": "kryxalia",
       "name": "Kryxalia.",
-      "description": "MoviesHunt • Up-to 4k • Mainstream • Regional",
+      "description": "Vidly • Up-to 4k • Mainstream • Regional",
       "version": "1.5.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -573,7 +595,7 @@
     {
       "id": "novus",
       "name": "Novus.",
-      "description": "Dulo • Up-to 4k • Mainstream",
+      "description": "Fli • Up-to 4k • Mainstream",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -684,6 +706,9 @@
         "te",
         "ml",
         "kn"
+      ],
+      "disabledPlatforms": [
+        "ios"
       ]
     },
     {
@@ -718,7 +743,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/pynvix.js",
+      "filename": "https://cbcdn.githack.com/eclipsia/nuvio-plugin/raw/branch/main/providers/pynvix.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -762,7 +787,7 @@
     {
       "id": "quinox",
       "name": "Quinox.",
-      "description": "VidNest • 1080p • Mainstream",
+      "description": "VidNest • 1080p • Mainstream • Anime",
       "version": "1.1.0",
       "author": "Eclipsia",
       "supportedTypes": [
@@ -778,9 +803,9 @@
       "logo": "",
       "contentLanguage": [
         "en",
+        "hi",
         "es",
         "ja",
-        "hi",
         "ta",
         "te"
       ]
@@ -827,7 +852,8 @@
       "contentLanguage": [
         "en",
         "ja"
-      ]
+      ],
+      "hasSettings": true
     },
     {
       "id": "rynara",
@@ -848,7 +874,8 @@
       "logo": "",
       "contentLanguage": [
         "en"
-      ]
+      ],
+      "hasSettings": true
     },
     {
       "id": "solunix",
@@ -917,30 +944,30 @@
       "logo": "",
       "contentLanguage": [
         "en"
-      ]
+      ],
+      "hasSettings": true
     },
     {
-      "id": "svartok",
-      "name": "Svartok.",
-      "description": "Vivarium • Multi Dub • Mainstream",
-      "version": "1.1.0",
+      "id": "sylphera",
+      "name": "Sylphera.",
+      "description": "Cno • Up-to 4K • Mainstream",
+      "version": "1.3.0",
       "author": "Eclipsia",
       "supportedTypes": [
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin-es5/providers/svartok.js",
+      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/sylphera.js",
       "enabled": true,
       "formats": [
-        "mp4",
         "m3u8",
+        "mp4",
         "mkv"
       ],
       "logo": "",
       "contentLanguage": [
         "en"
-      ],
-      "hasSettings": true
+      ]
     },
     {
       "id": "tyvrel",
@@ -997,7 +1024,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/vornix.js",
+      "filename": "https://cbcdn.githack.com/eclipsia/nuvio-plugin/raw/branch/main/providers/vornix.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -1091,12 +1118,12 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/xandril.js",
+      "filename": "https://cbcdn.githack.com/eclipsia/nuvio-plugin/raw/branch/main/providers/xandril.js",
       "enabled": true,
       "formats": [
         "mp4",
         "m3u8",
-        "mpd"
+        "mkv"
       ],
       "logo": "",
       "contentLanguage": [
