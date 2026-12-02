@@ -1,155 +1,140 @@
-const PROVIDER = "MultiMovies";
+const PROVIDER = "SweetFox";
 const VO_API = "https://api.eclipsia-nouveau.workers.dev";
-const VO_HEADER = { Referer: `${VO_API}/` };
-const FLMU_BASE = "https://embed.filmu.in";
-const BLOCKED_HOSTS = ["rousav.tech", "movy.lol"];
+const PF_API = "https://punkflix.net";
+const VQ_API = "https://q.vidgold.vip";
+const PF_ORIGIN = "https://player.cinezo.live";
+const VQ_ORIGIN = "https://player.vidqueen.st";
+const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
 
-function normalizeQuality(raw) {
-    const s = String(raw || "").toLowerCase();
-    if (s.includes("2160") || s.includes("4k")) return "2160p";
-    if (s.includes("1080")) return "1080p";
-    if (s.includes("720")) return "720p";
-    if (s.includes("480")) return "480p";
-    return "HD";
-}
+const SORT = { "2160p": 4, "1440p": 3, "1080p": 2, "720p": 1 };
+const sortTag = q =>
+    (4 - (SORT[q] ?? 0))
+        .toString(2)
+        .padStart(20, "0")
+        .replace(/./g, b => (b === "1" ? "\uFEFF" : "\u200B"));
 
-function isPlayable(url) {
-    return (
-        typeof url === "string" &&
-        url.startsWith("http") &&
-        !BLOCKED_HOSTS.some(host => url.includes(host))
-    );
-}
+const safe = fn => fn().catch(() => []);
 
-function joinUrl(base, path) {
-    return `${base.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
-}
+const fetchJson = (url, headers) =>
+    fetch(url, { headers })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
 
-async function fetchJson(url, options) {
-    try {
-        const res = await fetch(url, options || {});
-        if (!res.ok) return null;
-        return await res.json();
-    } catch {
-        return null;
-    }
-}
+const qualityOf = res => {
+    const m = /^(\d+)x(\d+)$/.exec(res || "");
+    if (!m) return "1080p";
+    const w = +m[1];
+    const h = +m[2];
+    if (h >= 2000 || w >= 3600) return "2160p";
+    if (h >= 1300 || w >= 2400) return "1440p";
+    if (w >= 1800) return "1080p";
+    if (w >= 1200) return "720p";
+    return w >= 700 ? "480p" : "360p";
+};
 
-function createStream({ source, url, quality, headers, subtitles = [], title }) {
-    const label = `${PROVIDER} \u2022 ${source}`;
+const absUrl = (base, rel) =>
+    /^https?:/.test(rel)
+        ? rel
+        : rel.startsWith("//")
+            ? base.split("//")[0] + rel
+            : rel[0] === "/"
+                ? /^https?:\/\/[^/?#]+/.exec(base)[0] + rel
+                : base.replace(/[?#].*$/, "").replace(/[^/]*$/, "") + rel;
+
+const createStream = (source, url, quality, headers, subtitles = []) => {
+    const label = `${sortTag(quality)}${PROVIDER} \u2022 ${source}`;
     return {
         name: label,
-        title: title || label,
+        title: label,
         url,
         quality,
         headers,
-        subtitles,
+        subtitles
     };
-}
+};
 
-async function fetchVidout(tmdbId, mediaType, season, episode) {
-    try {
-        const isTv = mediaType === "tv";
-        const endpoint = isTv
-            ? `${VO_API}/tv/${tmdbId}/${season}/${episode}`
-            : `${VO_API}/movie/${tmdbId}`;
+const fetchVidout = async (id, isTv, s, e) => {
+    const data = await fetchJson(`${VO_API}/${isTv ? `tv/${id}/${s}/${e}` : `movie/${id}`}`);
+    if (!data || !data.url) return [];
+    const subtitles = (data.subtitles || []).map(({ url, language }) => ({ url, language }));
+    return [createStream("VidOut", data.url, "1080p", { Referer: `${VO_API}/` }, subtitles)];
+};
 
-        const data = await fetchJson(endpoint);
-        if (!data || !data.url) return [];
+const fetchPunkflix = async (id, isTv, s, e) => {
+    const source = "Cinezo \u2022 PunkFlix";
+    const headers = { "User-Agent": USER_AGENT, Referer: `${PF_ORIGIN}/`, Origin: PF_ORIGIN };
+    const data = await fetchJson(
+        `${PF_API}/${isTv ? `tv/${id}/${s}/${e}` : `movie/${id}`}.json`,
+        { ...headers, Accept: "*/*" }
+    );
+    const hls = data && data.stream && (data.stream.hls || data.stream.original);
+    if (!hls) return [];
 
-        const subtitles = (data.subtitles || []).map(s => ({
-            url: s.url,
-            language: s.language,
-        }));
+    const fallback = [
+        createStream(source, hls, qualityOf(data.quality && data.quality.resolution), headers),
+    ];
 
-        return [
-            createStream({
-                source: "VidOut",
-                url: data.url,
-                quality: "1080p",
-                headers: VO_HEADER,
-                subtitles,
-            }),
-        ];
-    } catch {
-        return [];
+    const res = await fetch(hls, { headers }).catch(() => null);
+    const text = res && res.ok ? await res.text() : "";
+    const base = (res && res.url) || hls;
+
+    const best = new Map();
+    for (const m of text.matchAll(/#EXT-X-STREAM-INF:([^\r\n]*)\r?\n([^\r\n#][^\r\n]*)/g)) {
+        const q = qualityOf((/RESOLUTION=(\d+x\d+)/.exec(m[1]) || [])[1]);
+        const bw = +(/BANDWIDTH=(\d+)/.exec(m[1]) || [0, 0])[1];
+        if (!best.has(q) || bw > best.get(q).bw) best.set(q, { bw, attrs: m[1], url: absUrl(base, m[2].trim()) });
     }
-}
 
-async function fetchFilmu(tmdbId, mediaType, season, episode) {
-    try {
-        const isTv = mediaType === "tv";
+    const top = ["2160p", "1440p", "1080p", "720p", "480p", "360p"].find(k => best.has(k));
+    const separate = [...best.values()].some(v => /(AUDIO|SUBTITLES)="/.test(v.attrs));
+    if (best.size && (best.size === 1 || separate)) return [createStream(source, hls, top, headers)];
 
-        const path = isTv
-            ? `${FLMU_BASE}/api/singularity-tv?tmdb=${tmdbId}&s=${season}&e=${episode}`
-            : `${FLMU_BASE}/api/singularity-movie?id=${tmdbId}`;
-        const referer = isTv
-            ? `${FLMU_BASE}/tv/${tmdbId}/${season}/${episode}`
-            : `${FLMU_BASE}/movie/${tmdbId}`;
+    return best.size
+        ? [...best].map(([q, v]) => createStream(source, v.url, q, headers))
+        : fallback;
+};
 
-        const root = await fetchJson(path, { headers: { Referer: referer } });
-        if (!root) return [];
-
-        const subtitles = (root.subtitles || [])
-            .filter(s => s && s.url)
-            .map(s => ({ url: s.url, language: s.lang || "en" }));
-
-        const base = root._base || "";
-        const streams = [];
-
-        const push = (url, q, title) =>
-            streams.push(
-                createStream({
-                    source: "Filmu",
-                    url,
-                    quality: q,
-                    headers: { Referer: referer },
-                    subtitles,
-                    title,
-                })
+const fetchVidqueen = (id, isTv, s, e) =>
+    Promise.all(
+        Object.entries({ s1: "Bloodstone", s7: "Amethyst" }).map(async ([key, name]) => {
+            const data = await fetchJson(
+                `${VQ_API}/${isTv ? `tv?id=${id}&season=${s}&episode=${e}` : `movie?id=${id}`}&mode=json&sources=${key}`,
+                {
+                    "User-Agent": USER_AGENT,
+                    Accept: "*/*",
+                    "Accept-Language": "en-US,en;q=0.9",
+                    "Sec-Fetch-Site": "cross-site",
+                    "Sec-Fetch-Mode": "cors",
+                    "Sec-Fetch-Dest": "empty",
+                    Origin: VQ_ORIGIN,
+                    Referer: `${VQ_ORIGIN}/`,
+                }
             );
-
-        for (const src of root.sources || []) {
-            if (!src || !src.url) continue;
-            const url =
-                !src.url.startsWith("http") && base ? joinUrl(base, src.url) : src.url;
-            if (!isPlayable(url)) continue;
-            push(url, normalizeQuality(src.quality || "1080p"));
-        }
-
-        if (streams.length === 0) {
-            const q = normalizeQuality(root.quality || "1080p");
-            const single =
-                (typeof root.url === "string" && root.url) ||
-                (root.multilingual && root.multilingual_url) ||
-                "";
-
-            if (isPlayable(single)) {
-                push(single, q, `${PROVIDER} \u2022 ${q}`);
-            } else if (root.m3u8_path && base) {
-                const url = joinUrl(base, root.m3u8_path);
-                if (isPlayable(url)) push(url, q);
-            }
-        }
-
-        return streams;
-    } catch {
-        return [];
-    }
-}
-
-function dedupeByUrl(streams) {
-    const seen = new Set();
-    return streams.filter(s => s && s.url && !seen.has(s.url) && seen.add(s.url));
-}
+            const src = data && data.source;
+            return src && src.url
+                ? [
+                    createStream(`VidQueen \u2022 ${src.label || name}`, src.url, "1080p", {
+                        "User-Agent": USER_AGENT,
+                        Origin: VQ_ORIGIN,
+                        Referer: `${VQ_ORIGIN}/`,
+                    }),
+                ]
+                : [];
+        })
+    ).then(r => r.flat());
 
 async function getStreams(tmdbId, mediaType, season, episode) {
-    if (mediaType === "tv" && (season == null || episode == null)) return [];
-    const [vidout, filmu] = await Promise.all([
-        fetchVidout(tmdbId, mediaType, season, episode),
-        fetchFilmu(tmdbId, mediaType, season, episode),
-    ]);
-    return dedupeByUrl([...vidout, ...filmu]);
+    const isTv = mediaType === "tv";
+    if (isTv && (season == null || episode == null)) return [];
+
+    const results = await Promise.all(
+        [fetchPunkflix, fetchVidout, fetchVidqueen].map(f =>
+            safe(() => f(tmdbId, isTv, season, episode))
+        )
+    );
+
+    const seen = new Set();
+    return results.flat().filter(s => !seen.has(s.url) && seen.add(s.url));
 }
 
 module.exports = { getStreams };
