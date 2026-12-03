@@ -11,6 +11,33 @@ const LANGS = {
     tamil: "Tamil", telugu: "Telugu", thai: "Thai", turkish: "Turkish",
     urdu: "Urdu", vietnamese: "Vietnamese",
 };
+const LANGUAGES = [
+    { key: "lang_ar", label: "Arabic" },
+    { key: "lang_bn", label: "Bengali", def: true },
+    { key: "lang_zh", label: "Chinese" },
+    { key: "lang_en", label: "English", def: true },
+    { key: "lang_fr", label: "French" },
+    { key: "lang_de", label: "German" },
+    { key: "lang_gu", label: "Gujarati" },
+    { key: "lang_hi", label: "Hindi", def: true },
+    { key: "lang_id", label: "Indonesian" },
+    { key: "lang_it", label: "Italian" },
+    { key: "lang_ja", label: "Japanese" },
+    { key: "lang_kn", label: "Kannada" },
+    { key: "lang_ko", label: "Korean" },
+    { key: "lang_ml", label: "Malayalam" },
+    { key: "lang_mr", label: "Marathi" },
+    { key: "lang_pt", label: "Portuguese" },
+    { key: "lang_pa", label: "Punjabi" },
+    { key: "lang_ru", label: "Russian" },
+    { key: "lang_es", label: "Spanish" },
+    { key: "lang_ta", label: "Tamil" },
+    { key: "lang_te", label: "Telugu" },
+    { key: "lang_th", label: "Thai" },
+    { key: "lang_tr", label: "Turkish" },
+    { key: "lang_ur", label: "Urdu" },
+    { key: "lang_vi", label: "Vietnamese" },
+];
 const HEADERS = {
     "User-Agent": USER_AGENT,
     "Referer": `${BASE_URL}/`,
@@ -23,6 +50,14 @@ const S_HEADERS = {
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const isObject = (value) => value && typeof value === "object";
+const readSettings = () => (typeof SCRAPER_SETTINGS !== "undefined" && SCRAPER_SETTINGS) || {};
+
+function enabledLanguages() {
+    const settings = readSettings();
+    return LANGUAGES
+        .filter((entry) => (settings[entry.key] === undefined ? !!entry.def : settings[entry.key] === true))
+        .map((entry) => entry.label);
+}
 
 async function fetchJson(url) {
     try {
@@ -58,8 +93,9 @@ function formatFileSize(bytes) {
 
 function selectDubVariants(payload) {
     const preferred = ["Hindi", "Bengali", "Tamil", "Telugu", "Malayalam", "Kannada", "Urdu", "Punjabi", "Gujarati", "Marathi"];
-    const rank = (langUSER_AGENTge) => {
-        const index = preferred.indexOf(langUSER_AGENTge);
+    const allowed = enabledLanguages();
+    const rank = (language) => {
+        const index = preferred.indexOf(language);
         return index < 0 ? preferred.length : index;
     };
 
@@ -68,18 +104,17 @@ function selectDubVariants(payload) {
         .map((variant) => ({
             subjectId: String(variant.dubSubjectId || ""),
             detailPath: String(variant.detailPath || ""),
-            langUSER_AGENTge: (String(variant.langUSER_AGENTge || "").trim().match(/^(.*)\s+dub$/i)?.[1] ?? "")
+            language: (String(variant.language || "").trim().match(/^(.*)\s+dub$/i)?.[1] ?? "")
                 .split(/[\s+,&\/|.:;_()\[\]{}-]+/)
                 .map((token) => LANGS[token.toLowerCase()])
                 .find(Boolean),
         }))
-        .filter((variant) => variant.subjectId && variant.detailPath && variant.langUSER_AGENTge)
-        .sort((left, right) => rank(left.langUSER_AGENTge) - rank(right.langUSER_AGENTge))
-        .filter((variant, index, all) => all.findIndex((other) => other.subjectId === variant.subjectId) === index)
-        .slice(0, 4);
+        .filter((variant) => variant.subjectId && variant.detailPath && variant.language && allowed.includes(variant.language))
+        .sort((left, right) => rank(left.language) - rank(right.language))
+        .filter((variant, index, all) => all.findIndex((other) => other.subjectId === variant.subjectId) === index);
 }
 
-function extractStreams(payload, langUSER_AGENTge) {
+function extractStreams(payload, language) {
     if (!payload || payload.ok !== true) return [];
 
     const entries = list(payload.streams)
@@ -91,7 +126,7 @@ function extractStreams(payload, langUSER_AGENTge) {
         .map((entry) => ({
             url: String(entry.url || ""),
             tier: getTier(entry.height),
-            langUSER_AGENTge: langUSER_AGENTge || "Original",
+            language: language || "Original",
             size: formatFileSize(entry.size),
         }))
         .filter((stream) => stream.url.startsWith("http") && stream.tier);
@@ -102,11 +137,11 @@ function extractSubtitles(payload) {
         .filter((caption) => isObject(caption) && caption.url)
         .map((caption) => {
             const path = String(caption.url);
-            const langUSER_AGENTge = String(caption.lang || caption.name || "Unknown");
+            const language = String(caption.lang || caption.name || "Unknown");
             return {
                 url: path.startsWith("http") ? path : `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`,
-                langUSER_AGENTge,
-                name: String(caption.name || langUSER_AGENTge),
+                language,
+                name: String(caption.name || language),
             };
         })
         .slice(0, 40);
@@ -117,7 +152,7 @@ function mergeStreamGroups(groups) {
     groups.flat().forEach((stream) => {
         const key = stream.url.split("?")[0];
         const existing = streamsByUrl.get(key);
-        if (!existing || (existing.langUSER_AGENTge === "Original" && stream.langUSER_AGENTge !== "Original")) {
+        if (!existing || (existing.language === "Original" && stream.language !== "Original")) {
             streamsByUrl.set(key, stream);
         }
     });
@@ -125,14 +160,14 @@ function mergeStreamGroups(groups) {
 }
 
 function returnStream(stream, subtitles) {
-    const mainTitle = `${buildSortPrefix(stream.tier)}${PROVIDER} \u2022 ${stream.langUSER_AGENTge}`;
-    const qUSER_AGENTlityUp = `${stream.tier}P`;
-    const streamTitle = stream.size || stream.langUSER_AGENTge;
+    const mainTitle = `${buildSortPrefix(stream.tier)}${PROVIDER} \u2022 ${stream.language}`;
+    const qualityUp = `${stream.tier}P`;
+    const streamTitle = stream.size || stream.language;
     return {
         name: mainTitle,
         title: mainTitle,
         url: stream.url,
-        qUSER_AGENTlity: `${qUSER_AGENTlityUp} \u2022 ${streamTitle}`,
+        quality: `${qualityUp} \u2022 ${streamTitle}`,
         type: stream.url.includes(".m3u8") ? "hls" : "mp4",
         headers: S_HEADERS,
         ...(subtitles.length && { subtitles }),
@@ -156,10 +191,15 @@ async function getStreams(tmdbId, mediaType, season, episode) {
             [embed, variants] = await Promise.all([fetchJson(embedUrl), fetchJson(variantsUrl)]);
         }
 
-        const dubGroups = await Promise.all(selectDubVariants(variants).map(async (variant) => {
-            const dubUrl = `${embedUrl}&dub=${encodeURIComponent(variant.subjectId)}&dubdp=${encodeURIComponent(variant.detailPath)}`;
-            return extractStreams(await fetchJson(dubUrl), variant.langUSER_AGENTge);
-        }));
+        const dubVariants = selectDubVariants(variants);
+        const dubGroups = [];
+        for (let start = 0; start < dubVariants.length; start += 4) {
+            const batch = await Promise.all(dubVariants.slice(start, start + 4).map(async (variant) => {
+                const dubUrl = `${embedUrl}&dub=${encodeURIComponent(variant.subjectId)}&dubdp=${encodeURIComponent(variant.detailPath)}`;
+                return extractStreams(await fetchJson(dubUrl), variant.language);
+            }));
+            dubGroups.push(...batch);
+        }
 
         const subtitles = extractSubtitles(embed);
         return mergeStreamGroups([extractStreams(embed, ""), ...dubGroups])
@@ -169,4 +209,16 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     }
 }
 
-module.exports = { getStreams };
+function onSettings() {
+    return Promise.resolve([
+        { type: "header", label: "Dub Languages" },
+        ...LANGUAGES.map((entry) => ({
+            type: "toggle",
+            key: entry.key,
+            label: entry.label,
+            defaultValue: !!entry.def,
+        })),
+    ]);
+}
+
+module.exports = { getStreams, onSettings };
