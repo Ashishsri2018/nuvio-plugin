@@ -12,7 +12,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/brellor.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/brellor.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -32,7 +32,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/bdix-cf.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -56,7 +56,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/bdix-df.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/bdix-df.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -80,7 +80,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/durnel.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/durnel.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -106,7 +106,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/esvyl.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/esvyl.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -127,7 +127,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/evyrith.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/evyrith.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -148,7 +148,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fastrion.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/fastrion.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -170,7 +170,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fendrix.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/fendrix.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -190,7 +190,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/bdix-fh.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/bdix-fh.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -237,7 +237,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fyndra.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/fyndra.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -259,7 +259,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/fyron.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/fyron.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -283,7 +283,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/gravix.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/gravix.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -308,7 +308,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/haylox.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/haylox.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -328,7 +328,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/hexion.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/hexion.js",
       "enabled": true,
       "formats": [
         "mkv",
@@ -352,7 +352,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/ilvyrel.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/ilvyrel.js",
       "enabled": true,
       "formats": [
         "mkv",
@@ -378,7 +378,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/jhaeros.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/jhaeros.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -401,7 +401,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/jyniq.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/jyniq.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -422,7 +422,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/karnis.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/karnis.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -447,7 +447,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/kethrax.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/kethrax.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -468,7 +468,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/kryxalia.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/kryxalia.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -488,7 +488,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/lenyr.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/lenyr.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -510,7 +510,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/lyrin.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/lyrin.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -533,7 +533,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/maelith.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/maelith.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -554,7 +554,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/mavonyx.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/mavonyx.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -579,7 +579,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/noctyx.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/noctyx.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -602,7 +602,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/novus.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/novus.js",
       "enabled": true,
       "formats": [
         "mkv",
@@ -624,7 +624,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/nyxora.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/nyxora.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -648,7 +648,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/onyxia.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/onyxia.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -670,7 +670,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/ozeris.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/ozeris.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -691,7 +691,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/phraxis.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/phraxis.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -721,7 +721,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/praxiel.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/praxiel.js",
       "enabled": true,
       "formats": [
         "mkv"
@@ -771,7 +771,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/qorva.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/qorva.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -794,7 +794,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/quinox.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/quinox.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -820,7 +820,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/qyrvaen.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/qyrvaen.js",
       "enabled": true,
       "formats": [
         "mkv",
@@ -843,7 +843,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/rylvane.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/rylvane.js",
       "enabled": true,
       "formats": [
         "m3u8"
@@ -865,7 +865,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/rynara.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/rynara.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -887,7 +887,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/solunix.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/solunix.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -911,7 +911,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/soryn.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/soryn.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -934,7 +934,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/svartok.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/svartok.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -957,7 +957,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/sylphera.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/sylphera.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -979,7 +979,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/tyvrel.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/tyvrel.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -1001,7 +1001,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/vitrix.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/vitrix.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -1051,7 +1051,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/vyranel.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/vyranel.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -1073,7 +1073,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/waelum.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/waelum.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -1096,7 +1096,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/wrenok.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/wrenok.js",
       "enabled": true,
       "formats": [
         "m3u8",
@@ -1142,7 +1142,7 @@
         "tv",
         "series"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/xylos.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/xylos.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -1166,7 +1166,7 @@
         "tv",
         "series"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/zevran.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/zevran.js",
       "enabled": true,
       "formats": [
         "mp4",
@@ -1188,7 +1188,7 @@
         "movie",
         "tv"
       ],
-      "filename": "https://eclipsia.codeberg.page/nuvio-plugin/providers/zyrvael.js",
+      "filename": "https://cdn.eclipsia.dpdns.org/providers/zyrvael.js",
       "enabled": true,
       "formats": [
         "m3u8",
